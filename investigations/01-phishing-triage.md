@@ -24,6 +24,8 @@ tbl120825821_CL
 | sort by timestamp_s asc
 ```
 
+![Microsoft Sentinel (Log Analytics) results: the onboarding email from onboarding@hrconnex.thm expanded, with HR's email to IT just above it (tenant ID blurred)](../images/sentinel-email-logs.png)
+
 **Timeline**
 
 | Time (UTC) | Event |
@@ -53,6 +55,8 @@ Red flags: `amazon.biz` impersonating Amazon (real domain `amazon.com`), sender 
 | URL `http://bit.ly/3sHkX3da12340` | MALICIOUS |
 | IP `67.199.248.11` | MALICIOUS (see note) |
 | Sender domain `amazon.biz` | CLEAN, outweighed by the malicious URL and impersonation |
+
+![TryDetectThis reputation check: http://bit.ly/3sHkX3da12340 is MALICIOUS](../images/reputation-malicious.png)
 
 Note: in real environments `67.199.248.11` belongs to bit.ly and serves every bit.ly link, so IP reputation is unreliable here. The URL verdict is the stronger evidence, and the block should target the URL, not the IP.
 

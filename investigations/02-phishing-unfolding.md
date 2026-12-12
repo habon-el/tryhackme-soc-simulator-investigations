@@ -3,6 +3,12 @@
 **Scenario:** TryHackMe SOC Simulator, "Phishing Unfolding" (live attack, 40 minutes), Microsoft Sentinel with email, firewall and Sysmon logs
 **Date:** 2026-12-09 (all times UTC, from the log's event timestamp)
 
+## Result
+
+![Scenario score: 36 total alerts, 12 closed, 11 closed as true positive, 1 closed as false positive](../images/score-phishing-unfolding.png)
+
+The run was timed at 40 minutes and had 36 alerts. I closed 12 of them (11 true positives and 1 false positive) and escalated the main intrusion. When time ran out, 24 alerts were still open. The lesson is at the end of this page.
+
 ## Summary
 
 A phishing email delivered a ZIP containing a shortcut disguised as a PDF. Opening it ran PowerShell with the execution policy bypassed, which loaded PowerView for reconnaissance, opened a powercat reverse shell through ngrok, and sent zipped business documents out of the network hidden inside DNS queries. Host **win-3450**, user **michael.ascot**. Classified as a true positive and **escalated** for containment.
@@ -13,7 +19,11 @@ Alongside the attack, the queue contained noise from untuned rules, which had to
 
 Ten High alerts in the same minute. Each was one step of the same exfiltration, so they were investigated and reported together.
 
+![Alert queue: ten High "Suspicious Parent Child Relationship" alerts at 01:46](../images/alert-queue.png)
+
 **Alert 1025, as an example**
+
+![Alert 1025: powershell.exe launching nslookup.exe with a base64 subdomain of haz4rdw4re.io](../images/dns-exfil-alert.png)
 
 | Field | Value |
 |---|---|
@@ -60,6 +70,8 @@ The `haz4rdw4re.io` pattern and the `-ExecutionPolicy Bypass` PowerShell pattern
 
 **Why escalate:** an active reverse shell gives the attacker hands-on control, and business documents left the network. Containment and forensics go beyond alert triage.
 
+![Case report submitted in the simulator: true positive, escalated, with indicators and remediation](../images/escalation-report.png)
+
 **Recommended remediation**
 
 - Isolate win-3450 and preserve disk and memory evidence.
@@ -92,6 +104,13 @@ Remediation: block `trendymillineryco.me` at the email gateway, remove the messa
 All four checks normal: false positive. Recommendation: tune the rule to exclude `services.exe` → `C:\Windows\servicing\TrustedInstaller.exe`.
 
 The same review covered `TSTheme.exe -Embedding` (`-Embedding` means the process was started through COM, normal for this System32 binary) and `iexplore.exe` spawning `iexplore.exe` with `SCODEF`/`CREDAT` arguments (Internet Explorer's normal per-tab processes).
+
+![Sysmon process-create event in Microsoft Sentinel: TSTheme.exe -Embedding from C:\Windows\system32 (tenant ID blurred)](../images/sentinel-sysmon-process.png)
+
+## What I would do differently
+
+- **Triage faster.** When time ran out, 24 of 36 alerts were still open. I spent too long on single alerts. Next time I'll close clear false positives in a few minutes each, using the four checks above, and handle related alerts as one batch, the way I did with 1025–1034.
+- **Work by severity, then by time**, so the High alerts get attention first even when the queue grows during the attack.
 
 ## Sysmon event IDs used
 

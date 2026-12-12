@@ -4,6 +4,19 @@ Alert triage and incident investigations from TryHackMe's **SOC Simulator**, a l
 
 All data comes from the simulator's training environment. No real organization, user or system is involved.
 
+## Results
+
+![Phishing Unfolding score: 36 total alerts, 12 closed, 11 true positives, 1 false positive](images/score-phishing-unfolding.png)
+
+**Phishing Unfolding** (timed, 40 minutes, 36 alerts): I closed 12 alerts (11 true positives, 1 false positive) and escalated the main intrusion with a full attack chain. When time ran out, 24 alerts were still open. The main lesson was to triage faster: close clear false positives quickly and handle related alerts as a batch.
+
+<p>
+  <img src="images/dns-exfil-alert.png" width="49%" alt="nslookup.exe launched by PowerShell, sending base64 data to haz4rdw4re.io">
+  <img src="images/escalation-report.png" width="49%" alt="Escalated case report with indicators and remediation">
+</p>
+
+More screenshots (Sentinel KQL results, Sysmon events, reputation checks) appear inside each investigation.
+
 ## What this shows
 
 | Skill | Where |
@@ -60,4 +73,5 @@ kql/
   queries.md                 Reusable KQL for triage in Sentinel
 reports/
   case-report-template.md    Case report structure used for every alert
+images/                      Screenshots from the simulator (tenant IDs blurred)
 ```
